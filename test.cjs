@@ -1,0 +1,15 @@
+const A=require('node:assert/strict'),{matches,desc,plan}=require('./clock');
+const U=(d,z)=>matches(d,z).map(x=>new Date(x).toISOString());
+A.deepEqual(U('2026-11-01T01:30','America/Toronto'),['2026-11-01T05:30:00.000Z','2026-11-01T06:30:00.000Z']);
+A.deepEqual(U('2026-03-08T02:30','America/Toronto'),[]);
+A.deepEqual(U('2026-03-08T03:00','America/Toronto'),['2026-03-08T07:00:00.000Z']);
+A.deepEqual(U('2026-04-05T01:45','Australia/Lord_Howe'),['2026-04-04T14:45:00.000Z','2026-04-04T15:15:00.000Z']);
+A.deepEqual(U('2026-10-04T02:15','Australia/Lord_Howe'),[]);
+A.deepEqual(U('2011-12-30T12:00','Pacific/Apia'),[]);
+A.deepEqual(U('2026-12-25T00:15','Asia/Kolkata'),['2026-12-24T18:45:00.000Z']);
+A.match(desc(Date.parse('2026-12-24T18:45Z'),'Asia/Kolkata'),/2026-12-25 00:15.*UTC\+05:30/);
+A.match(plan('Shift Handoff','Asia/Kolkata','America/Toronto',Date.parse('2026-12-24T18:45Z')),/Sender: 2026-12-25 00:15.*\nReceiver: 2026-12-24 13:45/);
+for(const d of ['2026-02-29T09:40','2027-01-01T24:00','1999-01-01T09:00','2026-01-01T09:99'])A.throws(()=>matches(d,'UTC'));
+A.throws(()=>matches('2026-01-01T09:00','invalid/zone'));
+A.deepEqual(U('2028-02-29T23:59','UTC'),['2028-02-29T23:59:00.000Z']);
+console.log('PASS: Toronto fold/gap/first valid minute; half-hour fold/gap; skipped Apia date; India offset and receiver date rollover; invalid dates/zone; leap day.');
